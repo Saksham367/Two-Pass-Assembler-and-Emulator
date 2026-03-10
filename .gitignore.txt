@@ -1,0 +1,14 @@
+# Ignore compiled executables
+*.exe
+asm
+emu
+
+# Ignore object files
+*.o
+
+# Ignore generated listing and log files
+*.lst
+*.log
+
+# Ignore VS Code settings (if you use it)
+.vscode/

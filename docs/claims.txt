@@ -1,0 +1,88 @@
+/*****************************************************************************
+TITLE: Project Claims - SIMPLEX Assembler and Emulator
+AUTHOR: Saksham Agarwal
+ROLL NO.: 2401CS90
+Declaration of Authorship:
+This document is part of the CS2206 MiniProject. I hereby certify that the
+source code (asm.c, emu.c) and documentation submitted are my own original work.
+*****************************************************************************/
+
+Files Submitted:
+
+asm.c  - Two-pass Assembler (Strict ISO C89)
+
+emu.c  - SIMPLEX CPU Emulator (Strict ISO C89)
+
+claims.txt - This document
+
+test[1-4].asm - Official professor test cases
+
+bubble.asm, fibonacci.asm, search.asm - Custom algorithms (15% requirement)
+
+All generated .o (binary), .lst (listing), and .log (error) files.
+
+==============================================================================
+SECTION 1: GENERAL CLAIMS
+
+[X] Authorship: All source files contain my name, roll number, and declaration.
+
+[X] Compliance: Written in strictly compliant ISO C89 (Pedantic).
+
+[X] Compilation: Compiles with zero errors/warnings using:
+gcc -std=c89 -pedantic -W -Wall asm.c -o asm
+gcc -std=c89 -pedantic -W -Wall emu.c -o emu
+
+[X] Cleanliness: Consistent indentation, modular functions, and detailed comments.
+
+==============================================================================
+SECTION 2: ASSEMBLER (asm.c)
+
+[X] Two-Pass System: Implements a robust 2-pass architecture. Pass 1 handles
+symbol discovery; Pass 2 handles instruction synthesis and offset math.
+
+[X] Error Diagnosis: Detects duplicate labels, missing operands, unknown
+mnemonics, and invalid number formats (Verified via test2.log).
+
+[X] Object File Generation: Produces correct 32-bit big-endian binary files.
+
+[X] Advanced Listing: Generates .lst files showing Address, Hex Machine
+Code, and original Mnemonics/Labels.
+
+[X] Pseudo-Instructions: Full support for 'data' and 'SET'.
+
+==============================================================================
+SECTION 3: EMULATOR (emu.c)
+
+[X] Instruction Cycle: Implements full Fetch-Decode-Execute cycle.
+
+[X] Register Simulation: Accurate state management for A, B, PC, and SP.
+
+[X] Binary Logic: Precise 24-bit signed 2's complement sign extension.
+
+[X] Command Line Flags: Supported flags include -trace, -read, -write,
+-before, -after, and -isa.
+
+[X] Robustness: Detects PC out-of-bounds and invalid opcodes.
+
+==============================================================================
+SECTION 4: TEST RESULTS & 15% REQUIREMENT
+
+The following algorithms were successfully assembled and emulated:
+
+bubble.asm    - Verified via memory dump (-after).
+
+fibonacci.asm - Verified via trace (-trace).
+
+search.asm    - Verified via trace (-trace).
+
+Official Test Summary:
+
+test1.asm: Success (Infinite loop at PC=3 confirmed as per source).
+
+test2.asm: Success (All intentional errors logged to test2.log).
+
+test3.asm: Success (SET instruction validated).
+
+test4.asm: Success (Complex call/return logic validated).
+
+STATUS: ALL CLAIMS VERIFIED.

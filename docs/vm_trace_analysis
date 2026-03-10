@@ -1,0 +1,137 @@
+VM Execution Trace Analysis
+
+This document provides a comprehensive breakdown of instruction execution traces for three fundamental algorithms running on the virtual machine architecture.
+
+1. Analysis of bubble.o (Bubble Sort)
+
+The bubble.o program implements a standard Bubble Sort algorithm to arrange an array of integers in ascending order.
+
+Configuration
+
+Stack Initialization: The stack pointer (SP) is set to 4096 using ldc 4096 and a2sp 0.
+
+Array Metadata:
+
+Length: Loaded from memory address 55. The trace shows ldnl 0 returning 5.
+
+Base Address: The array begins at address 50.
+
+Initial Array [50-54]: [5, 2, 9, 1, 6]
+
+Execution Logic
+
+The program uses nested loops to pass through the array multiple times:
+
+Outer Loop: Initialized with a counter of 4 (Length - 1). This ensures that after $n-1$ passes, the array is fully sorted. It decrements after each full pass of the inner loop.
+
+Inner Loop: Iterates from index j = 0 up to the current outer loop counter.
+
+Comparison & Swap:
+
+Loads $A[j]$ and $A[j+1]$.
+
+Executes sub 0 to find the difference.
+
+Uses brlz 1 to skip the swap if the elements are already in the correct order.
+
+If $A[j] > A[j+1]$, it performs a swap using stnl instructions to write the values back to memory in reversed positions.
+
+Results
+
+Pass 1: Bubbles 9 to index 4. Array: [2, 5, 1, 6, 9]
+
+Pass 2: Bubbles 6 to index 3. Array: [2, 1, 5, 6, 9]
+
+Pass 3: Bubbles 5 to index 2. Array: [1, 2, 5, 6, 9]
+
+Total Instructions: 331
+
+Final Array: [1, 2, 5, 6, 9]
+
+2. Analysis of fibonacci.o (Fibonacci Sequence)
+
+The fibonacci.o program calculates the $n$-th term of the Fibonacci sequence using an iterative approach.
+
+Configuration
+
+Input ($n$): The number of iterations is stored at address 31. The trace shows $n = 8$.
+
+Initial Variables:
+
+stl 1 ($F_0$): Initialized to 0.
+
+stl 2 ($F_1$): Initialized to 1.
+
+stl 0 (Loop Counter): Initialized to 8.
+
+Execution Logic
+
+The program iterates $n$ times to calculate the sequence $F_i = F_{i-1} + F_{i-2}$:
+
+Addition: Loads $F_0$ and $F_1$, sums them, and stores the result in a temporary local variable ($F_{new}$).
+
+Update State: * Moves the old $F_1$ into the $F_0$ slot (ldl 2 $\rightarrow$ stl 1).
+
+Moves the $F_{new}$ sum into the $F_1$ slot (ldl 3 $\rightarrow$ stl 2).
+
+Iteration: Decrements the counter (adc -1) and branches back (br -14).
+
+Results
+
+Final Value: The program completes the loop and stores the resulting $F_0$ value (21) at address 32.
+
+Total Instructions: 131
+
+Halt State: HALT at PC 0x03 with register A = 0x20 (32).
+
+3. Analysis of search.o (Linear Search)
+
+The search.o program searches an array for a specific target value and identifies its index.
+
+Configuration
+
+Metadata:
+
+Target: Value 7 (loaded from address 38).
+
+Length: 5 (loaded from address 39).
+
+Array Base: Starts at address 40.
+
+Array Data: [2, 4, 7, ...]
+
+Execution Logic
+
+The program uses a single loop to scan the array sequentially:
+
+Index Setup: Starts index i = 0.
+
+Loop Body:
+
+Calculates element address: 40 + i.
+
+Loads element $A[i]$.
+
+Subtracts target: A[i] - 7.
+
+Found Check: If the result is 0, it branches to the Found section (brz 4).
+
+Increment: If not found, it increments i and repeats.
+
+Exit: Once found, it stores the current index i into memory address 45.
+
+Search Progression
+
+Iteration 1: Index 0, Value 2. ($2 - 7 = -5$). Continue.
+
+Iteration 2: Index 1, Value 4. ($4 - 7 = -3$). Continue.
+
+Iteration 3: Index 2, Value 7. ($7 - 7 = 0$). Target Found.
+
+Results
+
+Storage: Stores index 2 at address 45.
+
+Total Instructions: 65
+
+Halt State: HALT at PC 0x03 with register A = 0x2D (45).

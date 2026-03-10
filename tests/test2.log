@@ -1,0 +1,9 @@
+Assembly failed with 8 errors:
+Line 4: Duplicate label definition
+Line 5: No such label
+Line 6: Invalid number format
+Line 7: Missing operand
+Line 8: Unexpected operand
+Line 9: Invalid number format
+Line 11: Unknown instruction mnemonic
+Line 12: Unknown instruction mnemonic

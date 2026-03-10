@@ -1,0 +1,111 @@
+Analysis of bubble.o Execution Trace
+
+This document provides a breakdown of the 331-instruction execution of the Bubble Sort program.
+
+1. Initial State & Configuration
+
+The trace reveals the following setup:
+
+Stack Initialization: The stack is set to 4096 (ldc 4096, a2sp).
+
+Array Metadata: The program loads the array length from memory address 55. The trace shows ldc 55 followed by ldnl 0, which results in A = 00000005.
+
+Array Base Address: The array begins at address 50.
+
+Initial Elements: By observing the ldnl (Load Non-Local) instructions at offsets from address 50, we can see the initial unsorted array:
+
+Address 50: 5
+
+Address 51: 2
+
+Address 52: 9
+
+Address 53: 1
+
+Address 54: 6
+
+Initial Array: [5, 2, 9, 1, 6]
+
+2. Execution Logic (Bubble Sort)
+
+The code follows a standard nested-loop Bubble Sort structure:
+
+The Outer Loop (stl 0)
+
+Initialized at PC 0x08 with value 4 (Length - 1).
+
+Decrements every time the inner loop completes.
+
+The program terminates when this counter hits 0 (PC 0x0A).
+
+The Inner Loop (stl 1)
+
+Initialized at PC 0x0C with value 0.
+
+Iterates through the array, comparing A[j] and A[j+1].
+
+Calculates the address of the current element using ldc 50 + ldl 1 (index).
+
+The Swap Mechanism
+
+Comparison: At PC 0x1E, the program performs sub (subtracting the two adjacent values).
+
+Branching: brlz 1 (Branch if Less Than Zero) is used to decide if a swap is needed.
+
+The Swap: When a swap occurs (e.g., PC 0x23 to 0x27), the values are stored back into the opposite memory addresses using stnl.
+
+3. Sorting Progress (Tracing Swaps)
+
+First Pass (Outer = 4):
+
+Compare 5 & 2 $\rightarrow$ Swap (Array: [2, 5, 9, 1, 6])
+
+Compare 5 & 9 $\rightarrow$ No Swap
+
+Compare 9 & 1 $\rightarrow$ Swap (Array: [2, 5, 1, 9, 6])
+
+Compare 9 & 6 $\rightarrow$ Swap (Array: [2, 5, 1, 6, 9])
+
+Result: 9 is bubbled to the end.
+
+Second Pass (Outer = 3):
+
+Compare 2 & 5 $\rightarrow$ No Swap
+
+Compare 5 & 1 $\rightarrow$ Swap (Array: [2, 1, 5, 6, 9])
+
+Compare 5 & 6 $\rightarrow$ No Swap
+
+Result: 6 is now in its correct position.
+
+Third Pass (Outer = 2):
+
+Compare 2 & 1 $\rightarrow$ Swap (Array: [1, 2, 5, 6, 9])
+
+Compare 2 & 5 $\rightarrow$ No Swap
+
+Result: Array is actually sorted now, but algorithm continues.
+
+Fourth Pass (Outer = 1):
+
+Compare 1 & 2 $\rightarrow$ No Swap.
+
+4. Final Result
+
+The program concludes with:
+
+Total Instructions: 331
+
+Final Sorted Array: [1, 2, 5, 6, 9]
+
+Exit State: PC 0x03 hits HALT 0 after the outer loop finishes its final check.
+
+Register State at Halt:
+
+PC: 00000003
+
+A: 00000000 (from the last comparison)
+
+B: 00000000
+
+SP: 00001000 (Stack pointer returned to base after call)

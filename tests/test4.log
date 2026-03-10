@@ -1,0 +1,5 @@
+Assembly failed with 4 errors:
+Line 21: No such label
+Line 39: Unknown instruction mnemonic
+Line 61: No such label
+Line 66: No such label

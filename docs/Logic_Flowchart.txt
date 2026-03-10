@@ -1,0 +1,112 @@
+SIMPLEX Architecture: Logic Flowchart
+
+This document outlines the operational flow of the SIMPLEX Assembler and Emulator.
+
+1. Assembler Logic (Two-Pass System)
+
+       [ START: asm.c ]
+              |
+              v
+    +-----------------------+
+    | Initialize ISA Table  | (Opcodes & Operand Types)
+    +-----------------------+
+              |
+              v
+    +-----------------------+      [ PASS 1: Discovery ]
+    | Scan .asm File (1st)  |-----------------------------------+
+    +-----------------------+                                   |
+              |                                                 |
+              v                                                 v
+    +-----------------------+                         /-------------------\
+    | Tokenize Line         |                        |   Is it a Label?  |
+    | (Label, Mnemonic, Op) |                         \-------------------/
+    +-----------------------+                          | Yes         | No
+              |                                        v             |
+              v                                +---------------+     |
+    +-----------------------+                  | Save to Symbol|     |
+    | Increment Location    |                  | Table + Addr  |     |
+    | Counter (PC)          |                  +---------------+     |
+    +-----------------------+                          |             |
+              |                                        +-------------+
+              v
+    +-----------------------+
+    | Rewind File Pointer   |
+    +-----------------------+
+              |
+              v
+    +-----------------------+      [ PASS 2: Synthesis ]
+    | Scan .asm File (2nd)  |-----------------------------------+
+    +-----------------------+                                   |
+              |                                                 |
+              v                                                 v
+    +-----------------------+                         /-------------------\
+    | Lookup Mnemonic       |                        | Valid Instruction?|
+    | in ISA Table          |                         \-------------------/
+    +-----------------------+                          | Yes         | No
+              |                                        v             v
+              v                                +---------------+ +-------------+
+    +-----------------------+                  | Resolve Op:   | | Log Error   |
+    | Calculate Branch      |                  | Num or Label  | | to .log File|
+    | Offset (if needed)    |                  +---------------+ +-------------+
+    +-----------------------+                          |
+              |                                        v
+              v                                +-----------------------+
+    +-----------------------+                  | Bitwise Encoding:     |
+    | Generate Binary Word  | <----------------| (Op << 8) | Opcode    |
+    +-----------------------+                  +-----------------------+
+              |
+              v
+    +-------------------------------------------------------+
+    | WRITE OUTPUTS: [ .o (Binary) ] [ .lst ] [ .log ]      |
+    +-------------------------------------------------------+
+              |
+              v
+         [ END ASM ]
+
+
+2. Emulator Logic (Fetch-Decode-Execute)
+
+       [ START: emu.c ]
+              |
+              v
+    +-----------------------+
+    | Load .o into Memory   | (Array-based RAM)
+    +-----------------------+
+              |
+              v
+    +-----------------------+
+    | Set PC, SP, A, B = 0  | (Register Initialization)
+    +-----------------------+
+              |
+              v
+    +-----------------------+ <---------------------------------+
+    | FETCH:                |                                   |
+    | Instr = Memory[PC]    |                                   |
+    +-----------------------+                                   |
+              |                                                 |
+              v                                                 |
+    +-----------------------+                                   |
+    | DECODE:               |                                   |
+    | Opcode = Instr & FF   |                                   |
+    | Operand = Instr >> 8  |                                   |
+    +-----------------------+                                   |
+              |                                                 |
+              v                                                 |
+    +-----------------------+         [ EXECUTION CYCLE ]       |
+    | EXECUTE:              |                                   |
+    | switch (Opcode)       |-----------------------+           |
+    +-----------------------+                       |           |
+              |                                     v           |
+              v                          /-------------------\  |
+    +-----------------------+           |   Is it HALT (18)?  | |
+    | Update Registers      |            \-------------------/  |
+    | (A, B, SP, PC)        |             | No          | Yes   |
+    +-----------------------+             v             v       |
+              |                   +---------------+ +---------+ |
+              v                   | Increment PC  | | Stop &  | |
+    +-----------------------+     +---------------+ | Dump    | |
+    | Trace output (if set) |             |         +---------+ |
+    +-----------------------+             +---------------------+
+              |
+              v
+         [ END EMU ]
